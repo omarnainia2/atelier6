@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Liste des Produits</title>
+</head>
+<body>
+
+  <h1>Liste des Produits</h1>
+
+  <!-- Tableau HTML — le tbody sera rempli dynamiquement par JavaScript -->
+  <table border="1">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Nom</th>
+        <th>Prix (DH)</th>
+      </tr>
+    </thead>
+    <!-- Zone vide au départ — JavaScript va insérer les lignes ici -->
+    <tbody id="liste-produits">
+    </tbody>
+  </table>
+
+  <!-- Message affiché pendant le chargement, puis mis à jour -->
+  <p id="message">Chargement...</p>
+
+  <script>
+    // URL de notre API REST déployée sur Railway (Atelier 5)
+    const API_URL = 'https://atelier5-production.up.railway.app/api/produits';
+
+    // fetch() envoie une requête HTTP GET vers l'API
+    fetch(API_URL)
+
+      // Étape 1 : convertir la réponse HTTP en objet JavaScript (JSON → tableau)
+      .then(response => response.json())
+
+      // Étape 2 : utiliser le tableau de produits reçu
+      .then(produits => {
+        // Récupérer les éléments HTML à modifier
+        const tbody = document.getElementById('liste-produits');
+        const message = document.getElementById('message');
+
+        // Afficher le nombre de produits trouvés
+        message.textContent = produits.length + ' produit(s) trouvé(s)';
+
+        // Parcourir chaque produit et créer une ligne de tableau
+        produits.forEach((produit, index) => {
+          // innerHTML += ajoute une nouvelle ligne <tr> à chaque itération
+          tbody.innerHTML += `
+            <tr>
+              <td>${index + 1}</td>        <!-- Numéro de ligne -->
+              <td>${produit.nom}</td>      <!-- Champ "nom" du document MongoDB -->
+              <td>${produit.prix} DH</td>  <!-- Champ "prix" du document MongoDB -->
+            </tr>
+          `;
+        });
+      })
+
+      // Gestion d'erreur : si l'API est inaccessible ou retourne une erreur
+      .catch(error => {
+        document.getElementById('message').textContent = 'Erreur API';
+      });
+  </script>
+
+</body>
+</html>
